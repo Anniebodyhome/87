@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAPAN 2027 · 越後湯澤</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────
+   RESET & TOKENS
+───────────────────────────────────────── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --card-w: clamp(210px,22vw,255px);
+  --top-h: 175px;
+  --drawer-h: 205px;
+
+  /* 主選單玻璃設定 */
+  --g-bg:       rgba(255,255,255,0.055);
+  --g-bg-hover: rgba(255,255,255,0.11);
+  --g-blur:     12px;
+  --g-border:   rgba(255,255,255,0.18);
+  --g-shine:    rgba(255,255,255,0.55);
+
+  /* 航班特調：純白玉微透液體玻璃（Liquid Glass）*/
+  --f-bg:       rgba(255, 255, 255, 0.05); /* 提升白玉基底，隔絕底圖深藍色 */
+  --f-blur:     3px;                       /* 潤透的微散射效果 */
+  --f-border:   rgba(255, 255, 255, 0.35); /* 強化剔透的邊框高光 */
+}
+html,body{height:100%;overflow-x:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Noto Sans TC',sans-serif;
+  min-height:100vh;
+  background:#060e1c;
+  color:#fff;
+}
+
+/* ─────────────────────────────────────────
+   BACKGROUND LAYERS (背景層 - 清晰不模糊)
+───────────────────────────────────────── */
+.bg-photo{
+  position:fixed;inset:0;z-index:0;
+  background:url('index-banner-bg.webp') center 30%/cover no-repeat;
+  will-change:transform;
+  transition: transform 0.7s cubic-bezier(.16,1,.3,1);
+  transform: scale(1);
+}
+
+.bg-photo::before{
+  content:'';position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,
+      rgba(4,10,22,0.30) 0%,
+      rgba(4,10,22,0.08) 22%,
+      rgba(4,10,22,0.05) 45%,
+      rgba(4,10,22,0.45) 72%,
+      rgba(4,10,22,0.82) 100%
+    );
+}
+.bg-photo::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 120% 100% at 50% 60%,transparent 30%,rgba(2,8,20,0.55) 100%);
+}
+.bg-haze{
+  position:fixed;bottom:0;left:0;right:0;height:40%;z-index:1;
+  background:linear-gradient(to top,rgba(140,180,220,0.07) 0%,transparent 100%);
+  pointer-events:none;
+}
+
+/* ─────────────────────────────────────────
+   HEADER
+───────────────────────────────────────── */
+.header{
+  position:relative;z-index:10;
+  text-align:center;
+  padding:58px 20px 12px;
+}
+.eyebrow{
+  font-family:'DM Mono',monospace;
+  font-size:11px;letter-spacing:.7em;
+  color:rgba(210,232,255,0.70);
+  text-transform:uppercase;
+  margin-bottom:18px;
+  text-shadow:0 1px 12px rgba(0,0,0,0.8);
+}
+.main-title{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(50px,10.5vw,86px);
+  letter-spacing:.2em;
+  line-height:1.1;
+  padding-bottom:6px;
+  background:linear-gradient(
+    90deg,
+    #90b8d8 0%,#b8d4ed 7%,#ddeeff 14%,
+    #ffffff 20%,#edf7ff 26%,#aacde8 36%,
+    #6aa2c8 48%,#aacde8 60%,
+    #ddeeff 70%,#ffffff 76%,
+    #c8e2f5 84%,#90b8d8 92%,#90b8d8 100%
+  );
+  background-size:260% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:liquidShine 14s linear infinite;
+  filter:
+    drop-shadow(0 0 28px rgba(120,190,255,0.28))
+    drop-shadow(0 2px 10px rgba(0,0,0,0.35));
+}
+
+@keyframes liquidShine{
+  0%  {background-position:220% center}
+  100%{background-position:-40% center}
+}
+
+/* 首頁日期 */
+.home-date {
+  font-family:'DM Mono', monospace;
+  font-weight: 400;
+  font-size: clamp(12px, 2vw, 14px); 
+  letter-spacing: .25em;
+  color: rgba(215, 235, 255, 0.85);
+  margin-top: 14px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+  display: block;
+}
+
+/* 內頁交通資訊標題 */
+.page-info-title {
+  font-family:'Noto Sans TC', sans-serif;
+  font-weight: 700;
+  font-size: clamp(24px, 4vw, 30px); 
+  letter-spacing: .15em;
+  color: rgba(255, 255, 255, 0.98);
+  margin-top: 14px;
+  text-shadow: 0 2px 14px rgba(0,0,0,0.85);
+  display: block;
+}
+
+.hidden-title {
+  display: none !important;
+}
+
+.header-rule{
+  width:40px;height:1px;margin:20px auto 0;
+  background:linear-gradient(90deg,transparent,rgba(180,215,255,0.40),transparent);
+}
+
+/* ─────────────────────────────────────────
+   PAGE TRANSITION
+───────────────────────────────────────── */
+.page-view{
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(.16,1,.3,1);
+}
+.page-view.hidden{
+  display:none!important;
+  opacity: 0;
+  transform: translateY(15px);
+}
+
+/* ─────────────────────────────────────────
+   MAIN STAGE (首頁主舞台)
+───────────────────────────────────────── */
+.stage{
+  position:relative;z-index:10;
+  display:flex;align-items:flex-start;justify-content:center;
+  gap:clamp(18px,2.8vw,44px);
+  padding:44px clamp(12px,5vw,80px) 100px;
+}
+
+/* ─────────────────────────────────────────
+   MENU CARD — 無震盪防抖
+───────────────────────────────────────── */
+.card{
+  position:relative;
+  width:var(--card-w);
+  flex-shrink:0;
+  cursor:pointer;
+  overflow:visible;
+  -webkit-tap-highlight-color:transparent;
+  transition: none;
+}
+.card:hover,.card.active{z-index:10;}
+
+@media(min-width:701px){
+  .stage:has(.card:hover) .card:not(:hover) .card-top-panel,
+  .stage:has(.card.active) .card:not(.active) .card-top-panel{
+    opacity:.45;
+  }
+}
+
+/* ── Top panel ── */
+.card-top-panel{
+  position:relative;
+  height:var(--top-h);
+  z-index:2;
+  overflow:hidden;
+  background:var(--g-bg);
+  backdrop-filter:blur(var(--g-blur)) saturate(170%) brightness(1.06);
+  -webkit-backdrop-filter:blur(var(--g-blur)) saturate(170%) brightness(1.06);
+  border:1px solid var(--g-border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;
+  transition: background .4s ease, border-color .4s ease, box-shadow .4s ease, opacity .4s ease;
+}
+
+.card-top-panel::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:1px;z-index:4;
+  background:linear-gradient(90deg,
+    transparent 0%,
+    rgba(255,255,255,0.0) 5%,
+    var(--g-shine) 38%,
+    rgba(255,255,255,0.70) 50%,
+    var(--g-shine) 62%,
+    rgba(255,255,255,0.0) 95%,
+    transparent 100%
+  );
+}
+
+.card-top-panel::after{
+  content:'';
+  position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(
+    148deg,
+    rgba(255,255,255,0.10) 0%,
+    rgba(255,255,255,0.03) 35%,
+    transparent 55%,
+    rgba(160,200,255,0.04) 100%
+  );
+}
+
+.card-icon{
+  width:36px;height:36px;
+  stroke:rgba(255,255,255,0.85);fill:none;
+  stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;
+  position:relative;z-index:2;
+  filter:drop-shadow(0 1px 8px rgba(140,200,255,0.35));
+  transition:stroke .4s ease, filter .4s ease;
+}
+.card-label{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Noto Sans TC',sans-serif;
+  font-weight:500;font-size:14.5px;
+  color:rgba(255,255,255,0.88);letter-spacing:.2em;
+  position:relative;z-index:2;
+  text-shadow:0 1px 10px rgba(0,0,0,0.35);
+  transition:color .4s ease, text-shadow .4s ease;
+}
+.card-id{
+  font-family:'DM Mono',monospace;
+  font-size:9px;color:rgba(190,215,255,0.30);letter-spacing:.18em;
+  transition:opacity .3s;
+  position:absolute;bottom:13px;z-index:2;
+}
+
+.card:hover .card-top-panel,
+.card.active .card-top-panel{
+  background:var(--g-bg-hover);
+  border-color:rgba(255,255,255,0.32);
+  box-shadow:
+    0 12px 40px rgba(0,0,0,0.22),
+    inset 0 1px 0 rgba(255,255,255,0.32),
+    inset 0 -1px 0 rgba(255,255,255,0.04);
+}
+.card:hover .card-icon,
+.card.active .card-icon{
+  stroke:#fff;
+  filter:drop-shadow(0 2px 14px rgba(170,220,255,0.70));
+}
+.card:hover .card-label,
+.card.active .card-label{
+  color:#fff;
+  text-shadow:0 0 22px rgba(170,220,255,0.55),0 1px 10px rgba(0,0,0,0.35);
+}
+.card:hover .card-id,.card.active .card-id{opacity:0;}
+
+/* ── Drawer (desktop) ── */
+@media(min-width:701px){
+  .card-drawer{
+    position:absolute;top:var(--top-h);left:0;
+    width:100%;height:var(--drawer-h);
+    z-index:1;pointer-events:none;
+    background:rgba(238,246,255,0.78);
+    backdrop-filter:blur(24px) saturate(150%);
+    -webkit-backdrop-filter:blur(24px) saturate(150%);
+    border:1px solid rgba(255,255,255,0.38);border-top:none;
+    opacity:0;
+    transform:translateY(-10px);
+    clip-path:inset(0 0 100% 0);
+    transition:
+      transform .44s cubic-bezier(.16,1,.3,1),
+      clip-path .44s cubic-bezier(.16,1,.3,1),
+      opacity .34s ease,
+      box-shadow .4s ease;
+  }
+  .card:hover .card-drawer,
+  .card.active .card-drawer{
+    transform:translateY(0);
+    clip-path:inset(0 0 0% 0);
+    opacity:1;pointer-events:auto;
+    box-shadow:0 24px 56px rgba(0,0,0,0.22),0 8px 18px rgba(0,0,0,0.12);
+  }
+}
+.card-drawer-inner{
+  height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:15px;padding:0 26px;text-align:center;overflow:hidden;
+}
+.card-desc{
+  font-family:'Noto Serif TC',serif;
+  font-style:italic;font-weight:400;
+  font-size:13px;color:#1e2e48;line-height:1.85;letter-spacing:.03em;
+}
+.card-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:7px 22px;
+  border:1px solid rgba(35,55,110,0.24);
+  background:rgba(35,65,130,0.05);
+  color:#1e3068;
+  font-size:9.5px;font-family:'DM Mono',monospace;
+  cursor:pointer;text-decoration:none;letter-spacing:.16em;
+  transition:all .26s ease;
+  position:relative;z-index:15;
+  -webkit-appearance:none;
+}
+.card-btn:hover{
+  background:rgba(22,42,100,0.88);
+  border-color:rgba(22,42,100,0.90);
+  color:rgba(210,232,255,0.95);
+  box-shadow:0 4px 14px rgba(16,36,90,0.22);
+}
+
+/* ─────────────────────────────────────────
+   RESPONSIVE MENU CARDS (mobile)
+───────────────────────────────────────── */
+@media(min-width:701px) and (max-width:1024px){
+  .stage{gap:clamp(13px,2vw,30px);padding:34px clamp(10px,4vw,46px) 90px;}
+  .card{width:clamp(185px,25vw,240px);}
+}
+@media(max-width:700px){
+  :root{--top-h:78px;--drawer-h:144px;}
+  .stage{flex-direction:column;align-items:center;padding:20px 16px 80px;gap:14px;}
+  .card{width:min(360px,92vw);transform:none!important;}
+  .stage:has(.card.active) .card:not(.active) .card-top-panel{opacity:.50;}
+  .card-top-panel{
+    flex-direction:row;justify-content:flex-start;
+    gap:15px;padding:0 20px;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+  }
+  .card-icon{width:24px;height:24px;}
+  .card-label{font-size:13px;letter-spacing:.13em;}
+  .card-id{display:none;}
+  .card-drawer{
+    position:relative;top:0;left:0;width:100%;
+    max-height:0;overflow:hidden;
+    opacity:0;pointer-events:none;
+    background:rgba(235,243,255,0.82);
+    backdrop-filter:blur(18px) saturate(150%);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);
+    border:1px solid rgba(255,255,255,0.38);border-top:none;
+    margin-top:-1px;
+    transition:max-height .48s cubic-bezier(.25,1,.3,1),opacity .36s ease,box-shadow .4s ease;
+  }
+  .card.active .card-drawer{
+    max-height:var(--drawer-h);
+    opacity:1;pointer-events:auto;
+    box-shadow:0 12px 28px rgba(0,0,0,0.16),0 4px 10px rgba(0,0,0,0.08);
+  }
+  .card-drawer-inner{height:var(--drawer-h);padding:0 20px;}
+  .card-desc{font-size:12.5px;}
+}
+
+/* ═══════════════════════════════════════════
+   FLIGHT / TRANSPORT PAGE — White Liquid Glass 特調
+   ═══════════════════════════════════════════ */
+.transport-wrapper{
+  position:relative;z-index:10;
+  display:flex;flex-direction:column;align-items:center;
+  padding:8px clamp(16px,5vw,40px) 100px;
+  width:100%;
+  gap:0;
+}
+
+/* Section label */
+.section-label{
+  width:100%;max-width:560px;
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:12px;
+  padding:0 2px;
+}
+.section-label-text{
+  font-family:'DM Mono',monospace;
+  font-size:10px;letter-spacing:.28em;
+  color:rgba(255, 255, 255, 0.80);
+  text-transform:uppercase;
+  text-shadow:0 2px 10px rgba(0,0,0,0.8);
+  white-space:nowrap;
+}
+.section-label-line{
+  flex:1;height:1px;
+  background:linear-gradient(90deg,rgba(255,255,255,0.3),transparent);
+}
+
+/* ── Flight leg ── */
+.flight-leg{
+  padding:24px 0;
+  position:relative;z-index:1;
+}
+.flight-leg:first-child{ padding-top:0; }
+.flight-leg:last-child { padding-bottom:0; }
+
+/* Leg tag: DEPARTURE / RETURN */
+.leg-tag{
+  display:flex;align-items:center;gap:10px;
+  font-family:'DM Mono',monospace;
+  font-size:12px;
+  letter-spacing:.22em;
+  color:rgba(255,255,255,0.95);
+  text-transform:uppercase;
+  text-shadow:0 2px 10px rgba(0,0,0,0.6);
+  margin-bottom:18px;
+}
+.leg-tag-dot{
+  width:5px;height:5px;border-radius:50%;
+  background:rgba(255,255,255,1);
+  flex-shrink:0;
+  box-shadow:0 0 10px rgba(255,255,255,0.9);
+}
+
+/* Divider between legs */
+.leg-divider{
+  height:1px;
+  background:linear-gradient(90deg,
+    transparent,
+    rgba(255,255,255,0.12) 20%,
+    rgba(255,255,255,0.25) 50%,
+    rgba(255,255,255,0.12) 80%,
+    transparent
+  );
+  margin:0;
+}
+
+/* ── 優化：微透白玉液體玻璃面板 (隔絕背景藍色穿透) ── */
+.flight-panel{
+  width:100%;max-width:560px;
+  position:relative;
+  margin-bottom:32px;
+  
+  /* 核心修正：背景注入 5% 的微透亮白，並結合強效折射與背光提亮，徹底蓋掉底圖的髒藍色 */
+  background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 100%);
+  backdrop-filter: blur(var(--f-blur)) saturate(160%) brightness(1.25);
+  -webkit-backdrop-filter: blur(var(--f-blur)) saturate(160%) brightness(1.25);
+  border: 1px solid var(--f-border);
+  
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.60), /* 超透亮稜線反射 */
+    inset 0 -1px 0 rgba(255,255,255,0.12),
+    0 35px 75px rgba(0,0,0,0.50);
+  
+  padding:32px 34px 28px;
+  overflow:hidden;
+}
+
+.flight-panel::before{
+  content:'';
+  position:absolute;top:0;left:4%;right:4%;height:1px;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.75) 50%, transparent);
+  pointer-events:none;
+  z-index:2;
+}
+
+/* ── 航班內容字體 ── */
+.flight-header{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+  margin-bottom:20px;
+  position:relative;z-index:1;
+}
+.airline{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Noto Sans TC',sans-serif;
+  font-size:18px;font-weight:700;letter-spacing:.06em;
+  color:#ffffff;
+  text-shadow:0 2px 12px rgba(0,0,0,0.6);
+}
+.flight-no{
+  font-family:'DM Mono',monospace;
+  font-size:15px;font-weight:500;color:rgba(255,255,255,0.92);margin-left:2px;
+  text-shadow:0 1px 8px rgba(0,0,0,0.4);
+}
+.flight-date-badge{
+  margin-left:auto;
+  font-family:'DM Mono',monospace;
+  font-size:11px;font-weight:500;
+  color:#ffffff;
+  letter-spacing:.08em;
+  background:rgba(255,255,255,0.14);
+  padding:3px 12px;
+  border:1px solid rgba(255,255,255,0.28);
+  text-shadow:0 1px 6px rgba(0,0,0,0.3);
+}
+
+/* ── Time strip ── */
+.flight-strip{
+  display:flex;align-items:center;
+  gap:0;
+  position:relative;z-index:1;
+}
+.time-col{
+  display:flex;flex-direction:column; gap:4px;
+  flex:0 0 auto;
+}
+.time-col.right{text-align:right;}
+.time-big{
+  font-family:'DM Mono',monospace;
+  font-size:clamp(34px,5vw,42px);
+  font-weight:400;
+  color:#ffffff;
+  line-height:1;
+  letter-spacing:.02em;
+  text-shadow:
+    0 2px 14px rgba(0,0,0,0.7),
+    0 4px 30px rgba(0,0,0,0.5);
+}
+.iata{
+  font-family:'DM Mono',monospace;
+  font-size:12px;letter-spacing:.18em;
+  color:rgba(255,255,255,0.92);
+  font-weight: 500;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.6);
+  margin-top:2px;
+}
+.city-name{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Noto Sans TC',sans-serif;
+  font-size:13px;font-weight:500;
+  color:rgba(230,242,255,0.95);
+  text-shadow: 0 1px 8px rgba(0,0,0,0.6);
+  margin-top:2px;
+}
+
+/* Arrow / duration middle */
+.flight-mid{
+  flex:1;
+  display:flex;flex-direction:column;align-items:center;
+  gap:5px;
+  padding:0 16px;
+  position:relative;z-index:1;
+}
+.flight-duration{
+  font-family:'DM Mono',monospace;
+  font-size:12px;letter-spacing:.12em;
+  color:rgba(255,255,255,0.88);
+  text-shadow: 0 1px 6px rgba(0,0,0,0.5);
+}
+.flight-line{
+  width:100%;height:1px;
+  background:linear-gradient(90deg,
+    transparent,
+    rgba(255,255,255,0.2) 15%,
+    rgba(255,255,255,0.70) 50%,
+    rgba(255,255,255,0.2) 85%,
+    transparent
+  );
+  position:relative;
+}
+
+.flight-direct{
+  font-family:'DM Mono',monospace;
+  font-size:10px;letter-spacing:.20em;
+  color:rgba(255,255,255,0.60);
+  text-shadow: 0 1px 6px rgba(0,0,0,0.5);
+}
+
+/* ── Back button ── */
+.back-btn{
+  margin-top:8px;
+  display:inline-flex;align-items:center;gap:10px;
+  padding:10px 32px;
+  border:1px solid rgba(255,255,255,0.28);
+  background:rgba(255,255,255,0.04);
+  color:rgba(255,255,255,0.85);
+  font-size:10px;font-family:'DM Mono',monospace;
+  cursor:pointer;text-decoration:none;letter-spacing:.20em;
+  transition:all .32s cubic-bezier(.16,1,.3,1);
+  -webkit-appearance:none;
+}
+.back-btn::before{content:'←'; font-size:12px;}
+.back-btn:hover{
+  background:rgba(255,255,255,0.96);
+  border-color:transparent;
+  color:#060e1c;
+  box-shadow:0 10px 30px rgba(255,255,255,0.25);
+}
+
+/* Mobile flight */
+@media(max-width:700px){
+  .flight-panel{padding:24px 20px 22px;}
+  .flight-leg{padding:20px 0;}
+  .leg-tag{font-size:11px;margin-bottom:14px;}
+  .time-big{font-size:28px;}
+  .airline{font-size:16px;}
+  .flight-no{font-size:14px;}
+  .flight-date-badge{font-size:10px;padding:2px 8px;}
+  .flight-mid{padding:0 8px;}
+  .city-name{font-size:12px;}
+  .flight-duration{font-size:11px;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-photo" id="main-sky-bg"></div>
+<div class="bg-haze"></div>
+
+<div class="header">
+  <div class="eyebrow" id="page-eyebrow">JAPAN · 2027</div>
+  <h1 class="main-title" id="page-title">越後湯澤</h1>
+  
+  <span class="home-date" id="home-date-display">2027 / 1 / 7 &nbsp;—&nbsp; 2027 / 1 / 11</span>
+  <span class="page-info-title hidden-title" id="page-info-display">交通資訊</span>
+  
+  <div class="header-rule"></div>
+</div>
+
+<div class="stage page-view" id="main-stage">
+
+  <div class="card" id="c1">
+    <div class="card-top-panel">
+      <div class="card-id">TRANSPORT</div>
+      <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="3" width="16" height="13"/>
+        <path d="M4 10h16M9 17l-2 4M15 17l2 4"/>
+        <circle cx="9" cy="6.5" r="1"/><circle cx="15" cy="6.5" r="1"/>
+      </svg>
+      <div class="card-label">交通資訊</div>
+    </div>
+    <div class="card-drawer">
+      <div class="card-drawer-inner">
+        <p class="card-desc">新幹線・巴士・接駁車<br>詳細交通路線與時刻表</p>
+        <button class="card-btn" id="go-transport-btn">READ MORE</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="c2">
+    <div class="card-top-panel">
+      <div class="card-id">ITINERARY</div>
+      <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18"/>
+        <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+        <line x1="8" y1="15" x2="14" y2="15"/><line x1="8" y1="18" x2="12" y2="18"/>
+      </svg>
+      <div class="card-label">每日行程</div>
+    </div>
+    <div class="card-drawer">
+      <div class="card-drawer-inner">
+        <p class="card-desc">1/7 — 1/11<br>五天四夜完整行程規劃</p>
+        <a class="card-btn" href="#itinerary">READ MORE</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="c3">
+    <div class="card-top-panel">
+      <div class="card-id">HOTELS</div>
+      <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 22V8l9-6 9 6v14"/>
+        <path d="M9 22v-6h6v6"/>
+        <rect x="9" y="9" width="2" height="2"/><rect x="13" y="9" width="2" height="2"/>
+      </svg>
+      <div class="card-label">住宿資訊</div>
+    </div>
+    <div class="card-drawer">
+      <div class="card-drawer-inner">
+        <p class="card-desc">溫泉旅館・雪景套房<br>訂房資訊與設施介紹</p>
+        <a class="card-btn" href="#hotel">READ MORE</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="transport-wrapper page-view hidden" id="flight-page">
+
+  <div class="section-label">
+    <span class="section-label-text">Flight Schedule</span>
+    <div class="section-label-line"></div>
+  </div>
+
+  <div class="flight-panel" id="flight-panel-main">
+
+    <div class="flight-leg">
+      <div class="leg-tag">
+        <span class="leg-tag-dot"></span>
+        DEPARTURE · 去程
+      </div>
+      <div class="flight-header">
+        <span class="airline">虎航</span>
+        <span class="flight-no">IT 200</span>
+        <span class="flight-date-badge">2027 · 01 · 07</span>
+      </div>
+      <div class="flight-strip">
+        <div class="time-col">
+          <span class="time-big">06:35</span>
+          <span class="iata">TPE</span>
+        </div>
+        <div class="flight-mid">
+          <span class="flight-duration">4H 00M</span>
+          <div class="flight-line"></div>
+          <span class="flight-direct">DIRECT</span>
+        </div>
+        <div class="time-col right">
+          <span class="time-big">10:35</span>
+          <span class="iata">NRT</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="leg-divider"></div>
+
+    <div class="flight-leg">
+      <div class="leg-tag">
+        <span class="leg-tag-dot"></span>
+        RETURN · 回程
+      </div>
+      <div class="flight-header">
+        <span class="airline">虎航</span>
+        <span class="flight-no">IT 203</span>
+        <span class="flight-date-badge">2027 · 01 · 11</span>
+      </div>
+      <div class="flight-strip">
+        <div class="time-col">
+          <span class="time-big">18:25</span>
+          <span class="iata">NRT</span>
+        </div>
+        <div class="flight-mid">
+          <span class="flight-duration">3H 25M</span>
+          <div class="flight-line"></div>
+          <span class="flight-direct">DIRECT</span>
+        </div>
+        <div class="time-col right">
+          <span class="time-big">21:50</span>
+          <span class="iata">TPE</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  
+  <button class="back-btn" id="back-btn">BACK TO MENU</button>
+
+</div>
+
+<script>
+/* ── Page transition Control ── */
+const mainStage  = document.getElementById('main-stage');
+const flightPage = document.getElementById('flight-page');
+const goBtn      = document.getElementById('go-transport-btn');
+const backBtn    = document.getElementById('back-btn');
+const eyebrow    = document.getElementById('page-eyebrow');
+const mainTitle  = document.getElementById('page-title');
+
+// 取得獨立文字元素
+const homeDateDisplay = document.getElementById('home-date-display');
+const pageInfoDisplay = document.getElementById('page-info-display');
+
+// 點擊交通 READ MORE 進入航班頁
+goBtn.addEventListener('click', function(e){
+  e.stopPropagation();
+
+  mainStage.classList.add('hidden');
+  
+  // 文字標題獨立切換
+  eyebrow.textContent = 'TRANSPORTATION';
+  mainTitle.textContent = '';
+  
+  homeDateDisplay.classList.add('hidden-title');    
+  pageInfoDisplay.classList.remove('hidden-title'); 
+
+  flightPage.classList.remove('hidden');
+  flightPage.style.opacity = '1';
+  flightPage.style.transform = 'translateY(0)';
+});
+
+// 點擊 BACK TO MENU 返回主選單
+backBtn.addEventListener('click', function(){
+  flightPage.classList.add('hidden');
+  
+  // 還原主頁大氣標題
+  eyebrow.textContent = 'JAPAN · 2027';
+  mainTitle.textContent = '越後湯澤';
+  
+  homeDateDisplay.classList.remove('hidden-title'); 
+  pageInfoDisplay.classList.add('hidden-title');    
+
+  cards.forEach(c => c.classList.remove('active'));
+
+  mainStage.classList.remove('hidden');
+  mainStage.style.opacity = '1';
+  mainStage.style.transform = 'translateY(0)';
+});
+
+/* ── Mobile card toggle ── */
+const cards = document.querySelectorAll('.card');
+cards.forEach(card => {
+  card.addEventListener('click', function(e){
+    if(e.target.closest('.card-btn')) return;
+    const was = this.classList.contains('active');
+    cards.forEach(c => c.classList.remove('active'));
+    if(!was) this.classList.add('active');
+  });
+});
+
+document.querySelectorAll('.card-btn').forEach(btn => {
+  btn.addEventListener('click', e => e.stopPropagation());
+});
+
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.card')) cards.forEach(c => c.classList.remove('active'));
+});
+</script>
+</body>
+</html>
